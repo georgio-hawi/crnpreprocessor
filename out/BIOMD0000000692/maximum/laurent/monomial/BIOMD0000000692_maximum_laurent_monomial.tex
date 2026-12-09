@@ -1,0 +1,339 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsthm}
+\usepackage{bm}
+\usepackage{mathrsfs}
+\usepackage[english]{babel}
+\usepackage[left=0.65in,right=0.65in,top=0.7in,bottom=0.7in]{geometry}
+\usepackage{amssymb,mathtools}
+\setcounter{MaxMatrixCols}{50}
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+\usepackage{graphicx}
+\usepackage{float}
+\floatstyle{plaintop}
+\restylefloat{table}
+\usepackage[unicode]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan
+    }
+\usepackage{authblk}
+\usepackage{setspace}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\singlespacing
+\usepackage[final]{microtype}
+\fussy
+\setlength{\emergencystretch}{3em}
+\tolerance=1000
+\newsavebox{\measurebox}
+\newcommand{\fitRHS}[1]{%
+\sbox{\measurebox}{$\displaystyle #1$}%
+\ifdim\wd\measurebox > 0.9\linewidth
+    \resizebox{0.9\linewidth}{!}{\usebox{\measurebox}}%
+\else
+    \usebox{\measurebox}%
+\fi
+}
+\usepackage{calc}
+\newsavebox{\resizeboxaltbox}
+\newcommand{\resizeboxalt}[3]{%
+\sbox{\resizeboxaltbox}{#3}%
+\ifdim\wd\resizeboxaltbox>#1\relax
+    \resizebox{#1}{#2}{\usebox{\resizeboxaltbox}}%
+\else
+    \usebox{\resizeboxaltbox}%
+\fi
+}
+\newcommand{\set}[1]{\left\{#1\right\}}
+\let\vec\mathbf
+\usepackage[numbers,square,sort&compress]{natbib}
+\def\subsectionautorefname{section}
+\begin{document}
+\title{Phillips2003 Non-dimensionalisation and Preprocessing}
+\author{}
+\date{}
+\maketitle
+\section{CRN Preprocessing and Setup}
+Throughout this work, we assume that $0$ is included in the set of natural numbers.
+\subsection{Setup and Law of Mass Action}
+Chemical reaction networks (CRNs) abiding by mass-action kinetics can be represented by a system of ordinary differential equations (ODEs) of the form
+\begin{equation}
+\frac{d\mathbf{X}}{dT} = SV(\mathbf{X}), \label{maincrnform}
+\end{equation}
+where $\mathbf{X}\in\mathbb{R}^n_{\geq 0}$ represents a vector of dimensional species concentrations and $T$ is dimensional time. Additionally, $S$ is an $n \times m$ integer matrix encoding the reaction-network structure referred to as the stoichiometric matrix, where $m$ is the number of directed reaction channels. The corresponding reaction vector $V(\mathbf{X}) \in \mathbb{R}^{m}_{\geq 0}$ encodes relevant reactions alongside their rate constants, which, by the law of mass action, can be expressed in the form
+\begin{equation}
+V_j(\mathbf{X}) = k_j \prod_{i=1}^n X_i^{\nu_{ij}},\quad k_j>0, \nu_{ij}\in \mathbb{N}, \label{eq:rates}
+\end{equation}
+where $k_j$ is the rate constant corresponding to reaction $j$, and $\nu=(\nu_{ij})$ is a reactant matrix. We assume that each column of $S$ is nonzero, so that every active reaction has at least one participating species (reactant or product), thereby allowing zeroth-order reactions of the form $\emptyset \to X_i$. We also assume that every species undergoes a nonzero net stoichiometric change in at least one reaction, so that each row of $S$ is nonzero.
+\subsection{Non-dimensionalisation\label{dimanalysistheory}}
+We can non-dimensionalise \eqref{maincrnform} by rescaling time and species via
+\begin{align}
+    T &= K_{T}t, \label{Tscaling}\\
+    X_i &= K_i x_{i}, \quad \text{for $i \in \mathcal{I}:=\set{1,\dots,n}$,} \label{Xscaling}
+\end{align}
+where $K_i>0$ for all $i \in \mathcal{I}$ are species scales, $K_T>0$ is a time scale, and we denote $\mathbf{x}=[x_1,x_2,\dots,x_{n}]^\intercal$. Importantly, $t$ and all elements in $\mathbf{x}$ are dimensionless. \\~\\
+It is easy to see that \eqref{Xscaling} is equivalent to
+\begin{equation}
+    \mathbf{X} = \mathcal{K}\mathbf{x}, \quad \text{where $\mathcal{K}=\operatorname{diag}\left(\left(K_i\right)_{i\in\mathcal{I}}\right)$}.
+\end{equation}
+We note that in general, if $\mathbf{X} = \mathcal{K}\mathbf{x}$, where $\mathcal{K}$ is diagonal and invertible, and $T=K_T t$, then
+\begin{equation}
+    \frac{d\mathbf{x}}{dt} = \mathcal{K}^{-1}\frac{d\mathbf{X}}{dt} = \mathcal{K}^{-1}K_T\frac{d\mathbf{X}}{dT} = \mathcal{K}^{-1}SK_TV(\mathcal{K}\mathbf{x}) = \tilde{S}\tilde{V}(\mathbf{x}), \label{nondimform}
+\end{equation}
+where $\mathcal{K}^{-1}=\operatorname{diag}\left(\left(K_i^{-1}\right)_{i\in\mathcal{I}}\right)$. In practice, it is natural to set $K_i=X_i(0)$ if $X_i(0)>0$, so that $x_i(0)=1$, and to choose the remaining rescaling factors from this set of $K_i$. This normalises the nonzero initial values, although the magnitudes attained later depend on the dynamics.
+\subsection{Conservation Laws\label{conslawtheory}}
+We must also consider that the network structure encoded in the $n\times m$ stoichiometric matrix $\tilde{S}$, where $m$ is the number of reaction channels, may contain redundancies due to $\tilde{S}$ not being full row rank. Thus, the unrestricted stoichiometric dynamics evolve in an $r$-dimensional invariant affine space of $\mathbb{R}^n$, where $r=\operatorname{rank}(\tilde{S})$, and the physical dynamics are restricted to its intersection with the non-negative orthant. \\~\\
+We assume that $1\leq r < n$, so that $\tilde{S}$ is not full row rank. This implies there exists a corresponding $(n-r)\times n$ matrix, $L$, such that $\operatorname{rank}(L) = n-r$, and $L\tilde{S} = \mathbb{O}_{n-r,m}$. Thus, the rows of $L$ form a basis of the left nullspace of $\tilde{S}$, and from \eqref{nondimform}, we have that $\frac{d\mathbf{x}}{dt} = \tilde{S}\tilde{V}(\mathbf{x})$, so that $L \frac{d\mathbf{x}}{dt} = \mathbb{O}_{n-r}$. Thus, the row space of $L$ is the orthogonal complement of the stoichiometric subspace, while the initial condition $\mathbf{x}_0$ determines the invariant affine translate and the corresponding non-negative stoichiometric compatibility class, defined in \Cref{nonnegstoichclass}.
+\begin{definition}\label{nonnegstoichclass}
+    The dimensionless \textbf{non-negative stoichiometric compatibility class} of the CRN defined in \eqref{nondimform} is given by
+    \begin{equation}
+    \mathcal{A}_{\tilde{S}}:= \set{\mathbf{x}\in\mathbb{R}^n_{\geq 0} \mid L(\mathbf{x}-\mathbf{x}_0)=\mathbb{O}_{n-r}}. \label{nonnegstoichclasseqn}
+    \end{equation}
+\end{definition}
+The unrestricted affine stoichiometric space is obtained by replacing $\mathbb{R}^n_{\geq 0}$ by $\mathbb{R}^n$ in \eqref{nonnegstoichclasseqn}. Clearly, $\mathcal{A}_{\tilde{S}}$ defines $n-r$ independent linear conservation laws, corresponding to conserved quantities given by the components of $L\mathbf{x}$. These conservation laws can be solved simultaneously as a graph over $r$ retained coordinates. If $\Phi$ denotes the corresponding reconstruction map, the physical reduced chart domain is
+\begin{equation}
+    \mathcal{D}_y:=\left\{\mathbf{y}\in\mathbb{R}^r_{\geq 0}\,\middle|\,\Phi(\mathbf{y})\in\mathbb{R}^n_{\geq 0}\right\}.
+\end{equation}
+This gives an exact $r$-dimensional model reduction on $\mathcal{D}_y$ to
+\begin{equation}
+    \frac{d\mathbf{y}}{dt}=\hat{S}\hat{V}(\mathbf{y}), \label{preprocessedeqn}
+\end{equation}
+where $\hat{S}$ is a full rank $r \times m$ matrix, and $\hat{V}(\mathbf{y})$ is the transformed dimensionless reaction vector.
+\section{Biological Systems}
+
+\subsection{BIOMD0000000692 (Phillips2003)}
+\subsubsection{Model Species}
+\begin{table}[H]
+\centering
+\resizeboxalt{\textwidth}{!}{$
+\begin{tabular}{|l|l||l|l||l|l|}\hline
+\textbf{Name} & \textbf{Description} & \textbf{Name} & \textbf{Description} & \textbf{Name} & \textbf{Description} \\ \hline
+$\mathrm{NF1}$ & Neurofibromin & $\mathrm{Pi}$ & Inorganic phosphate & $\mathrm{RasGDP}$ & Inactive Ras protein \\
+$\mathrm{RasGDP\_NF1}$ & RasGDP-NF1 complex & $\mathrm{RasGDP\_minus\_NF1\_Pi}$ & RasGDP-NF1-Pi complex & $\mathrm{RasGTP}$ & Active Ras protein \\
+$\mathrm{RasGTP\_minus\_NF1}$ & RasGTP-NF1 complex & $\mathrm{RasGTP\_minus\_NF1\_star\_}$ & Isomerised RasGTP-NF1 complex & & \\
+\hline\end{tabular}$}
+\caption{Involved species in the BIOMD0000000692 system.}
+\label{tab:biomd0000000692_species}
+\end{table}
+\subsubsection{Chemical Reactions}
+\begin{align}
+\mathrm{RasGTP\_minus\_NF1\_star\_} & \underset{k_{-1}}{\stackrel{k_{1}}{\rightleftharpoons}} \mathrm{RasGDP\_minus\_NF1\_Pi}, \label{eq:biomd00000006921} \\
+\mathrm{RasGDP\_minus\_NF1\_Pi} & \underset{k_{-2}}{\stackrel{k_{2}}{\rightleftharpoons}} \mathrm{Pi} + \mathrm{RasGDP\_NF1}, \\
+\mathrm{RasGTP\_minus\_NF1} & \underset{k_{-3}}{\stackrel{k_{3}}{\rightleftharpoons}} \mathrm{RasGTP\_minus\_NF1\_star\_}, \\
+\mathrm{RasGDP\_NF1} & \underset{k_{-4}}{\stackrel{k_{4}}{\rightleftharpoons}} \mathrm{NF1} + \mathrm{RasGDP}, \\
+\mathrm{NF1} + \mathrm{RasGTP} & \underset{k_{-5}}{\stackrel{k_{5}}{\rightleftharpoons}} \mathrm{RasGTP\_minus\_NF1}. \label{eq:biomd00000006925}
+\end{align}
+\subsubsection{Typical Parameter Values}
+\begin{table}[H]
+\centering
+\resizeboxalt{\textwidth}{!}{$
+\begin{tabular}{|c|c|c||c|c|c||c|c|c|}
+\hline
+\textbf{Rate} & \textbf{Value} & \textbf{Unit} & \textbf{Rate} & \textbf{Value} & \textbf{Unit} & \textbf{Rate} & \textbf{Value} & \textbf{Unit} \\ \hline
+$k_{1}$ & $19.5$ & $\mathrm{sec^{-1}}$ & $k_{-1}$ & $2.2 \times 10^{-1}$ & $\mathrm{sec^{-1}}$ & $k_{2}$ & $40$ & $\mathrm{sec^{-1}}$ \\
+$k_{-2}$ & $1.08 \times 10^{-4}$ & $\mathrm{(\mu M)^{-1}\,sec^{-1}}$ & $k_{3}$ & $418$ & $\mathrm{sec^{-1}}$ & $k_{-3}$ & $5.5$ & $\mathrm{sec^{-1}}$ \\
+$k_{4}$ & $46.5$ & $\mathrm{sec^{-1}}$ & $k_{-4}$ & $1.2$ & $\mathrm{(\mu M)^{-1}\,sec^{-1}}$ & $k_{5}$ & $1.2$ & $\mathrm{(\mu M)^{-1}\,sec^{-1}}$ \\
+$k_{-5}$ & $6.36$ & $\mathrm{sec^{-1}}$ &  &  &  &  &  &  \\
+\hline\end{tabular}$}
+\caption{Typical kinetic rate constants for the BIOMD0000000692 system.\label{tab:biomd0000000692_params}}
+\end{table}
+\subsubsection{Typical Initial Conditions}
+\begin{table}[H]
+\centering
+\resizeboxalt{\textwidth}{!}{$
+\begin{tabular}{|c|l|c|c||c|l|c|c|}\hline
+\textbf{Var} & \textbf{Species} & \shortstack{\textbf{Initial} \\\textbf{Condition}} & \textbf{Unit} & \textbf{Var} & \textbf{Species} & \shortstack{\textbf{Initial} \\\textbf{Condition}} & \textbf{Unit} \\ \hline
+$X_1$ & $[\mathrm{NF1}]$ & $10$ & $\mathrm{\mu M}$ &
+$X_2$ & $[\mathrm{Pi}]$ & $1$ & $\mathrm{\mu M}$ \\
+$X_3$ & $[\mathrm{RasGDP}]$ & $0$ & $\mathrm{\mu M}$ &
+$X_4$ & $[\mathrm{RasGDP\_NF1}]$ & $0$ & $\mathrm{\mu M}$ \\
+$X_5$ & $[\mathrm{RasGDP\_minus\_NF1\_Pi}]$ & $0$ & $\mathrm{\mu M}$ &
+$X_6$ & $[\mathrm{RasGTP}]$ & $1$ & $\mathrm{\mu M}$ \\
+$X_7$ & $[\mathrm{RasGTP\_minus\_NF1}]$ & $0$ & $\mathrm{\mu M}$ &
+$X_8$ & $[\mathrm{RasGTP\_minus\_NF1\_star\_}]$ & $0$ & $\mathrm{\mu M}$ \\ \hline
+\end{tabular}
+$}
+\caption{Typical initial conditions for the BIOMD0000000692 system.\label{tab:biomd0000000692_initcond}}
+\end{table}
+\subsubsection{Mathematical Model}
+We can use the law of mass action to express the BIOMD0000000692 system as a system of ODEs.
+We denote $\mathbf{X} \in \mathbb{R}^{8}_{ \geq 0}$ as the species vector, where $n=|\mathbf{X}|=8$, and, for convenience, we let $\mathbf{X} = \left(X_i\right)_{i\in\mathcal{I}}$, where $\mathcal{I}=\set{1, \dots, 8}$, so that $X_1:=[\mathrm{NF1}]$, for instance. We consider typical initial conditions of $X_{1}(0) = [\mathrm{NF1}]_0$, $X_{2}(0) = [\mathrm{Pi}]_0$, $X_{6}(0) = [\mathrm{RasGTP}]_0$, and all other quantities initially zero. As such, \eqref{eq:biomd00000006921}--\eqref{eq:biomd00000006925} can be expressed as
+\begin{equation}
+\resizeboxalt{\textwidth}{!}{$
+    \frac{d\mathbf{X}}{dT} = \underbrace{\begin{bmatrix}
+0 & 0 & 0 & 0 & 0 & 0 & 1 & -1 & -1 & 1 \\
+0 & 0 & 1 & -1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & 1 & -1 & 0 & 0 \\
+0 & 0 & 1 & -1 & 0 & 0 & -1 & 1 & 0 & 0 \\
+1 & -1 & -1 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & -1 & 1 \\
+0 & 0 & 0 & 0 & -1 & 1 & 0 & 0 & 1 & -1 \\
+-1 & 1 & 0 & 0 & 1 & -1 & 0 & 0 & 0 & 0
+\end{bmatrix}}_{S}\underbrace{\begin{bmatrix}
+k_{1}X_{8} \\
+k_{-1}X_{5} \\
+k_{2}X_{5} \\
+k_{-2}X_{2}X_{4} \\
+k_{3}X_{7} \\
+k_{-3}X_{8} \\
+k_{4}X_{4} \\
+k_{-4}X_{1}X_{3} \\
+k_{5}X_{1}X_{6} \\
+k_{-5}X_{7}
+\end{bmatrix}}_{V(\mathbf{X})}. \label{eq:biomd0000000692dim}
+$}
+\end{equation}
+We can equivalently express \eqref{eq:biomd0000000692dim} as
+\begin{align}
+\frac{dX_{1}}{dT} &= \fitRHS{k_{4}X_{4} -k_{-4}X_{1}X_{3} -k_{5}X_{1}X_{6} + k_{-5}X_{7}}, \\
+\frac{dX_{2}}{dT} &= \fitRHS{k_{2}X_{5} -k_{-2}X_{2}X_{4}}, \\
+\frac{dX_{3}}{dT} &= \fitRHS{k_{4}X_{4} -k_{-4}X_{1}X_{3}}, \\
+\frac{dX_{4}}{dT} &= \fitRHS{k_{2}X_{5} -k_{-2}X_{2}X_{4} -k_{4}X_{4} + k_{-4}X_{1}X_{3}}, \\
+\frac{dX_{5}}{dT} &= \fitRHS{k_{1}X_{8} -k_{-1}X_{5} -k_{2}X_{5} + k_{-2}X_{2}X_{4}}, \\
+\frac{dX_{6}}{dT} &= \fitRHS{-k_{5}X_{1}X_{6} + k_{-5}X_{7}}, \\
+\frac{dX_{7}}{dT} &= \fitRHS{-k_{3}X_{7} + k_{-3}X_{8} + k_{5}X_{1}X_{6} -k_{-5}X_{7}}, \\
+\frac{dX_{8}}{dT} &= \fitRHS{-k_{1}X_{8} + k_{-1}X_{5} + k_{3}X_{7} -k_{-3}X_{8}}.
+\end{align}
+\subsubsection{Dimensional Analysis}
+Using CRNNondim \cite{CRNNondimpaper}, we execute \textsc{FindOptimalNondim} over the time window $[T_\mathrm{min}, T_\mathrm{max}]$, where $T_\mathrm{min}=0.1\mathrm{~sec}$ and $T_\mathrm{max}=0.6\mathrm{~sec}$, to find that the optimal choice of non-dimensionalisation is given by $\mathcal{K}= \operatorname{diag}$($[\mathrm{NF1}]_0$, $[\mathrm{Pi}]_0$, $[\mathrm{RasGTP}]_0$, $[\mathrm{RasGTP}]_0$, $[\mathrm{RasGTP}]_0$, $[\mathrm{RasGTP}]_0$, $[\mathrm{RasGTP}]_0$, $[\mathrm{RasGTP}]_0$), with $K_T = 1/k_{2}$. Substituting \eqref{Tscaling} and \eqref{Xscaling} into \eqref{eq:biomd0000000692dim} leads to the non-dimensionalised system
+\begin{equation}
+\resizeboxalt{\textwidth}{!}{$
+\frac{d\mathbf{x}}{dt} = \underbrace{\begin{bmatrix}
+  0 & 0 & 0 & 0 & 0 & 0 & g_{10} & -g_{10} & -g_{10} & g_{10} \\
+  0 & 0 & g_{11} & -g_{11} & 0 & 0 & 0 & 0 & 0 & 0 \\
+  0 & 0 & 0 & 0 & 0 & 0 & 1 & -1 & 0 & 0 \\
+  0 & 0 & 1 & -1 & 0 & 0 & -1 & 1 & 0 & 0 \\
+  1 & -1 & -1 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+  0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & -1 & 1 \\
+  0 & 0 & 0 & 0 & -1 & 1 & 0 & 0 & 1 & -1 \\
+  -1 & 1 & 0 & 0 & 1 & -1 & 0 & 0 & 0 & 0 \\
+\end{bmatrix}}_{\tilde{S}}
+\underbrace{\begin{bmatrix}
+    g_{1} x_{8} \\
+    g_{2} x_{5} \\
+    x_{5} \\
+    g_{3} x_{2} x_{4} \\
+    g_{4} x_{7} \\
+    g_{5} x_{8} \\
+    g_{6} x_{4} \\
+    g_{7} x_{1} x_{3} \\
+    g_{8} x_{1} x_{6} \\
+    g_{9} x_{7}
+\end{bmatrix}}_{\tilde{V}(\mathbf{x})},
+\label{eq:biomd0000000692nondim}
+$}
+\end{equation}
+where
+\begin{equation}
+\resizeboxalt{\textwidth}{!}{$
+   \begin{aligned}
+  g_{1} &= \frac{k_{1}}{k_{2}}, & g_{2} &= \frac{k_{-1}}{k_{2}}, & g_{3} &= \frac{k_{-2}[\mathrm{Pi}]_0}{k_{2}}, & g_{4} &= \frac{k_{3}}{k_{2}}, \\[4pt]
+  g_{5} &= \frac{k_{-3}}{k_{2}}, & g_{6} &= \frac{k_{4}}{k_{2}}, & g_{7} &= \frac{k_{-4}[\mathrm{NF1}]_0}{k_{2}}, & g_{8} &= \frac{k_{5}[\mathrm{NF1}]_0}{k_{2}}, \\[4pt]
+  g_{9} &= \frac{k_{-5}}{k_{2}}, & g_{10} &= \frac{[\mathrm{RasGTP}]_0}{[\mathrm{NF1}]_0}, & g_{11} &= \frac{[\mathrm{RasGTP}]_0}{[\mathrm{Pi}]_0}.
+   \end{aligned}
+$}
+\end{equation}
+\begin{table}[H]
+\centering
+\resizeboxalt{\textwidth}{!}{$
+\begin{tabular}{|c|c||c|c||c|c||c|c|}
+\hline
+\textbf{Param} & \textbf{Value} & \textbf{Param} & \textbf{Value} & \textbf{Param} & \textbf{Value} & \textbf{Param} & \textbf{Value} \\ \hline
+$g_{1}$ & $4.88 \times 10^{-1}$ & $g_{2}$ & $5.5 \times 10^{-3}$ & $g_{3}$ & $2.7 \times 10^{-6}$ & $g_{4}$ & $10.4$ \\
+$g_{5}$ & $1.38 \times 10^{-1}$ & $g_{6}$ & $1.16$ & $g_{7}$ & $3 \times 10^{-1}$ & $g_{8}$ & $3 \times 10^{-1}$ \\
+$g_{9}$ & $1.59 \times 10^{-1}$ & $g_{10}$ & $10^{-1}$ & $g_{11}$ & $1$ & & \\
+\hline\end{tabular}
+$}
+\caption{Typical parameters for the non-dimensional BIOMD0000000692 system.}
+\end{table}
+\subsubsection{Conservation Laws}
+Applying the theory of \Cref{conslawtheory} to \eqref{eq:biomd0000000692nondim}, we have that
+\begin{equation}
+    \fitRHS{L = \begin{bmatrix}
+0 & -g_{11}^{-1} & 1 & 1 & 0 & 0 & 0 & 0 \\
+-g_{10}^{-1} & 0 & 1 & 0 & 0 & 1 & 0 & 0 \\
+g_{10}^{-1} & g_{11}^{-1} & -1 & 0 & 1 & 0 & 1 & 1
+\end{bmatrix}}.
+\end{equation}
+We thus identify 3 linearly independent left nullvectors of $\tilde{S}$, corresponding to the following 3 conserved dimensionless quantities:
+\begin{align}
+    \ell_{1} &= \fitRHS{\left(0, - g_{11}^{-1}, 1, 1, 0, 0, 0, 0\right)^\intercal \implies - g_{11}^{-1} x_{2} + x_{3} + x_{4} = - g_{11}^{-1}}, \label{eq:biomd0000000692conslaw1} \\
+    \ell_{2} &= \fitRHS{\left(- g_{10}^{-1}, 0, 1, 0, 0, 1, 0, 0\right)^\intercal \implies - g_{10}^{-1} x_{1} + x_{3} + x_{6} = 1 - g_{10}^{-1}}, \label{eq:biomd0000000692conslaw2} \\
+    \ell_{3} &= \fitRHS{\left(g_{10}^{-1}, g_{11}^{-1}, -1, 0, 1, 0, 1, 1\right)^\intercal \implies g_{10}^{-1} x_{1} + g_{11}^{-1} x_{2} - x_{3} + x_{5} + x_{7} + x_{8} = g_{10}^{-1} + g_{11}^{-1}}. \label{eq:biomd0000000692conslaw3}
+\end{align}
+These 3 conservation laws allow us to reduce the original 8-dimensional system \eqref{eq:biomd0000000692nondim} to a 5-dimensional sub-problem restricted to the non-negative stoichiometric compatibility class
+\begin{equation}
+    \mathcal{A}_{\tilde{S}} = \left\{\mathbf{x}\in\mathbb{R}^n_{\geq 0} \,\middle|\, \sum_{i=1}^n (\ell_j)_i x_i = \sum_{i=1}^n (\ell_j)_i x_i(0), \quad \forall j\in\set{1, \dots, 3} \right\}.
+\end{equation}
+Using CRNPreprocessor \cite{CRNPreprocessorpaper}, the optimal choice of state variables to be unreduced was found to be $\mathbf{y} = \left(y_i\right)_{i\in\set{1, \dots, 5}}$, where the mapping between $\mathbf{x}$ and $\mathbf{y}$ is explicitly described in \autoref{tab:biomd0000000692_mapping}.
+\begin{table}[H]
+\centering
+\resizeboxalt{\textwidth}{!}{$
+\begin{tabular}{|c|c|c||c|c|c||c|c|c|}
+\hline
+\shortstack{\textbf{Corresponding} \\\textbf{Species}} & \shortstack{\textbf{$\mathbf{x}$} \\\textbf{Var}} & \shortstack{\textbf{$\mathbf{y}$} \\\textbf{Var}} & \shortstack{\textbf{Corresponding} \\\textbf{Species}} & \shortstack{\textbf{$\mathbf{x}$} \\\textbf{Var}} & \shortstack{\textbf{$\mathbf{y}$} \\\textbf{Var}} & \shortstack{\textbf{Corresponding} \\\textbf{Species}} & \shortstack{\textbf{$\mathbf{x}$} \\\textbf{Var}} & \shortstack{\textbf{$\mathbf{y}$} \\\textbf{Var}} \\ \hline
+$[\mathrm{NF1}]$ & $x_{1}$ & $y_{1}$ & $[\mathrm{RasGDP}]$ & $x_{3}$ & $y_{2}$ & $[\mathrm{RasGDP\_NF1}]$ & $x_{4}$ & $y_{3}$ \\
+$[\mathrm{RasGTP\_minus\_NF1}]$ & $x_{7}$ & $y_{4}$ & $[\mathrm{RasGTP\_minus\_NF1\_star\_}]$ & $x_{8}$ & $y_{5}$ &  &  &  \\ \hline
+\end{tabular}
+$}
+\caption{Mapping between $\mathbf{x}$ and $\mathbf{y}$ variables for the preprocessed BIOMD0000000692 system.\label{tab:biomd0000000692_mapping}}
+\end{table}
+\noindent Solving \eqref{eq:biomd0000000692conslaw1}--\eqref{eq:biomd0000000692conslaw3} globally as a graph over $\mathbf{y}$-coordinate space leads to
+\begin{align}
+x_{2} = x_{2}(\mathbf{y}) &= \fitRHS{g_{11} \left(g_{11}^{-1} + x_{3} + x_{4} \right)} \label{biomd0000000692reduction1} \\
+ &= \fitRHS{g_{11} \left(g_{11}^{-1} + y_{2} + y_{3} \right)}, \\[0.5em]
+x_{5} = x_{5}(\mathbf{y}) &= \fitRHS{g_{10}^{-1} - g_{10}^{-1} x_{1} - x_{4} - x_{7} - x_{8}} \label{biomd0000000692reduction2} \\
+ &= \fitRHS{g_{10}^{-1} - g_{10}^{-1} y_{1} - y_{3} - y_{4} - y_{5}}, \\[0.5em]
+x_{6} = x_{6}(\mathbf{y}) &= \fitRHS{1 - g_{10}^{-1} + g_{10}^{-1} x_{1} - x_{3}} \label{biomd0000000692reduction3} \\
+ &= \fitRHS{1 - g_{10}^{-1} + g_{10}^{-1} y_{1} - y_{2}}.
+\end{align}
+As such, the corresponding 5-dimensional system is given by
+\begin{equation}
+\resizeboxalt{\textwidth}{!}{
+$
+\frac{d\mathbf{y}}{dt} =\underbrace{\begin{bmatrix}
+0 & 0 & 0 & 0 & 0 & 0 & g_{10} & -g_{10} & -g_{10} & g_{10} \\
+0 & 0 & 0 & 0 & 0 & 0 & 1 & -1 & 0 & 0 \\
+0 & 0 & 1 & -1 & 0 & 0 & -1 & 1 & 0 & 0 \\
+0 & 0 & 0 & 0 & -1 & 1 & 0 & 0 & 1 & -1 \\
+-1 & 1 & 0 & 0 & 1 & -1 & 0 & 0 & 0 & 0
+\end{bmatrix}}_{:=\hat{S}}\hat{V}(\mathbf{y}), \label{eq:biomd0000000692mathcalV}
+$
+}
+\end{equation}
+where
+\begin{equation}
+\fitRHS{\hat{V}(\mathbf{y}) = \begin{bmatrix}
+g_{1} y_{5} \\
+g_{2} h_{2}(\mathbf{y}) \\
+h_{2}(\mathbf{y}) \\
+g_{3} y_{3} h_{1}(\mathbf{y}) \\
+g_{4} y_{4} \\
+g_{5} y_{5} \\
+g_{6} y_{3} \\
+g_{7} y_{1} y_{2} \\
+g_{8} y_{1} h_{3}(\mathbf{y}) \\
+g_{9} y_{4}
+\end{bmatrix}}, \label{eq:biomd0000000692hatV}
+\end{equation}
+with
+\begin{align}
+    h_{1}(\mathbf{y}) &:= \fitRHS{g_{11} \left(g_{11}^{-1} + y_{2} + y_{3} \right)}, \\
+    h_{2}(\mathbf{y}) &:= \fitRHS{g_{10}^{-1} - g_{10}^{-1} y_{1} - y_{3} - y_{4} - y_{5}}, \\
+    h_{3}(\mathbf{y}) &:= \fitRHS{1 - g_{10}^{-1} + g_{10}^{-1} y_{1} - y_{2}}.
+\end{align}
+\begin{thebibliography}{99}
+\bibitem{CRNNondimpaper}
+    Georgio Hawi and Martin Wechselberger, \textit{Algorithmic Non-dimensionalisation of Polynomial Dynamical Systems with CRNNondim}, arXiv:2611.04127, 2026. \url{https://arxiv.org/abs/2611.04127}.
+\bibitem{CRNPreprocessorpaper}
+    Georgio Hawi and Martin Wechselberger, \textit{Automated Preprocessing of Chemical Reaction Networks with CRNPreprocessor}, 2026.
+\end{thebibliography}
+\end{document}
