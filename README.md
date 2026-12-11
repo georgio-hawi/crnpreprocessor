@@ -1,5 +1,5 @@
 # CRNPreprocessor
-CRNPreprocessor is a Python library for automating the preprocessing of mass-action chemical reaction networks (CRNs). It was developed by Georgio Hawi and Martin Wechselberger, with an accompanying paper available soon. Please direct all enquiries to georgio.hawi (at) sydney.edu.au.
+CRNPreprocessor is a Python library for automating the preprocessing of mass-action chemical reaction networks (CRNs). It was developed by Georgio Hawi and Martin Wechselberger, with an accompanying paper, [Automated Preprocessing of Chemical Reaction Networks with CRNPreprocessor](https://arxiv.org/abs/2612.15902), available on arXiv. Please direct all enquiries to georgio.hawi (at) sydney.edu.au.
 
 Given a mass-action CRN, CRNPreprocessor automates the non-dimensionalisation, via [CRNNondim](https://github.com/georgio-hawi/crnnondim/), and exact model reduction via stoichiometric compatibility class analysis, producing a comprehensive LaTeX report along with accompanying Python code to simulate both the full and reduced CRNs.
 
@@ -186,13 +186,18 @@ crnpreprocessor/
 
 If you use this software in your research, please cite it as follows:
 
-> Georgio Hawi and Martin Wechselberger. **Automated Preprocessing of Chemical Reaction Networks with CRNPreprocessor**, 2026.
+> Georgio Hawi and Martin Wechselberger. **Automated Preprocessing of Chemical Reaction Networks with CRNPreprocessor**. [arXiv:2612.15902](https://arxiv.org/abs/2612.15902), 2026.
 
 ```bibtex
-@article{Hawi2026,
-  title = {Automated Preprocessing of Chemical Reaction Networks with CRNPreprocessor},
+@misc{Hawi2026,
+  title = {Automated Preprocessing of Chemical Reaction Networks with {CRNPreprocessor}},
   author = {Georgio Hawi and Martin Wechselberger},
   year = {2026},
+  eprint = {2612.15902},
+  archivePrefix = {arXiv},
+  primaryClass = {math.DS},
+  doi = {10.48550/arXiv.2612.15902},
+  url = {https://arxiv.org/abs/2612.15902}
 }
 ```
 

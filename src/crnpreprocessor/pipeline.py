@@ -144,7 +144,7 @@ def _generate_combined_document(subsections: List[str], title: str) -> str:
     \bibitem{CRNNondimpaper}
         Georgio Hawi and Martin Wechselberger, \textit{Algorithmic Non-dimensionalisation of Polynomial Dynamical Systems with CRNNondim}, arXiv:2611.04127, 2026. \url{https://arxiv.org/abs/2611.04127}.
     \bibitem{CRNPreprocessorpaper}
-        Georgio Hawi and Martin Wechselberger, \textit{Automated Preprocessing of Chemical Reaction Networks with CRNPreprocessor}, 2026.
+        Georgio Hawi and Martin Wechselberger, \textit{Automated Preprocessing of Chemical Reaction Networks with CRNPreprocessor}, arXiv:2612.15902, 2026. \url{https://arxiv.org/abs/2612.15902}.
     \end{thebibliography}
     \end{document}""")
     body = "".join(subsections)
